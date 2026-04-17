@@ -2,6 +2,8 @@ package com.kinna.demo.exception;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,59 +15,69 @@ import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    
-    // Menangkap error jika ID tidak ditemukan di runtime Service
-    @ExceptionHandler(RuntimeException.class)
-    public WebResponse<String> handleNotFound(RuntimeException e) {
-        return WebResponse.<String>builder()
-                .status("01")
-                .pesan(e.getMessage())
-                .build();
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<WebResponse<Object>> handleNotFound(NotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(WebResponse.builder()
+                .status("Fail")
+                .message(e.getMessage())
+                .data(null)
+                .build());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public WebResponse<List<String>> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
+    public ResponseEntity<WebResponse<List<String>>> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
         List<String> errors = e.getBindingResult()
                 .getFieldErrors()
                 .stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .toList();
 
-        return WebResponse.<List<String>>builder()
-                .status("01")
-                .pesan("Validation failed")
+        return ResponseEntity.badRequest().body(WebResponse.<List<String>>builder()
+                .status("Fail")
+                .message("Validasi input gagal")
                 .data(errors)
-                .build();
+                .build());
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public WebResponse<List<String>> handleConstraintViolation(ConstraintViolationException e) {
+    public ResponseEntity<WebResponse<List<String>>> handleConstraintViolation(ConstraintViolationException e) {
         List<String> errors = e.getConstraintViolations()
                 .stream()
                 .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
                 .toList();
 
-        return WebResponse.<List<String>>builder()
-                .status("01")
-                .pesan("Constraint violation")
+        return ResponseEntity.badRequest().body(WebResponse.<List<String>>builder()
+                .status("Fail")
+                .message("Validasi input gagal")
                 .data(errors)
-                .build();
+                .build());
     }
 
     @ExceptionHandler(ValidasiException.class)
-    public WebResponse<Object> handleValidasi(ValidasiException e) {
-        return WebResponse.<Object>builder()
-                .status("01")
-                .pesan(e.getMessage())
+    public ResponseEntity<WebResponse<Object>> handleValidasi(ValidasiException e) {
+        return ResponseEntity.badRequest().body(WebResponse.<Object>builder()
+                .status("Fail")
+                .message(e.getMessage())
                 .data(null)
-                .build();
+                .build());
     }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    public WebResponse<String> handleOptimisticLockingFailure(ObjectOptimisticLockingFailureException e) {
-        return WebResponse.<String>builder()
-        .status("01")
-        .pesan("Data telah diubah oleh user lain. Silahkan refresh halaman.")
-        .build();
+    public ResponseEntity<WebResponse<Object>> handleOptimisticLockingFailure(ObjectOptimisticLockingFailureException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(WebResponse.builder()
+                .status("Error")
+                .message("Data telah diubah oleh user lain. Silakan refresh dan coba lagi.")
+                .data(null)
+                .build());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<WebResponse<Object>> handleException(Exception e) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(WebResponse.builder()
+                .status("Error")
+                .message(e.getMessage())
+                .data(null)
+                .build());
     }
 }

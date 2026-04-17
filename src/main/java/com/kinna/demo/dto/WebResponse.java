@@ -12,6 +12,6 @@ import lombok.NoArgsConstructor;
 public class WebResponse<T> {
 
     private String status;
-    private String pesan;
+    private String message;
     private T data;
 }
