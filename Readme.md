@@ -1,5 +1,11 @@
 # INI tugas Spring Boot saya 
 
+# Bagian Satu Desain database dan entitas
 
-- [x] Tugas yang sudah selesai
-- [ ] Tugas yang belum selesai
+- [x] Category
+- [x] Warehouse
+- [x] Product
+- [x] WarehouseStock
+- [x] StockMutation
+
+# Bagian Dua
