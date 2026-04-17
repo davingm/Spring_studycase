@@ -1,0 +1,49 @@
+
+# Setrukture data entiti
+
+---
+
+## Category
+
+Pengelompokan Barang
+
+- Elektroik
+- Makanan
+- Motor
+
+
+## Product
+
+data data product terkumpul
+
+- SKU : IP1PM // kode unik Barang
+- Nama : ipone 15 pro max
+- Harga : 20 jt
+- Category : Elektroik => table_category
+- Version : versi Update data // for high traficts
+- is_active : true // jika false bisa di nonatifkan tanpa di hapus
+
+## Warehouse
+
+gudang tempat nyimpen barang
+
+- id : (auto ) id gudang
+- code : JKT11 // kode gudang untuk Jakarta 
+- name : gudang Jakarta ke 11
+
+## WarehouseStock(gudang penyimpanan)
+
+- id PK
+- product_id(MTM) => table_product
+- warehouse_id(MTM) => table_werehouse
+- stock 
+
+## StockMutation
+
+- id
+- product_id => table_product
+- from_warehouse_id // barang keluar dari mana 
+- to_warehouse_id // barang masuk dari mana 
+- quantity // jumlah barang 
+- type : // transfer or in 
+- timestamp : waktu
