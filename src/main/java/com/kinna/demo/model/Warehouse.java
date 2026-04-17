@@ -8,16 +8,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;    
+import lombok.NoArgsConstructor;
 
-/** 
- * Warehouse (Data Master Gudang)
-    id (Long, Primary Key)
-    code (String, Unique)
-    name (String)
- *  */ 
-
-
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Table(name = "warehouses")
 public class Warehouse {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
