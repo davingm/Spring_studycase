@@ -1,0 +1,6 @@
+{
+    "sku_code": "SKU-001",
+    "from_warehouse_id": 1,
+    "to_warehouse_id": 2,
+    "quantity": 10
+}

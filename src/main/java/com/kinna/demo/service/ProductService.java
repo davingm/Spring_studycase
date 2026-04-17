@@ -11,6 +11,7 @@ import com.kinna.demo.repository.CategoryRepository;
 import com.kinna.demo.repository.ProductRepository;
 import com.kinna.demo.request.CreateProductRequest;
 import com.kinna.demo.request.UpdateProductRequest;
+import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,6 +21,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final com.kinna.demo.repository.WarehouseStockRepository warehouseStockRepository;
 
     @Transactional
     public Product create(CreateProductRequest request) {
@@ -79,5 +81,22 @@ public class ProductService {
 
         product.setIsActive(false);
         return productRepository.save(product);
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.kinna.demo.model.WarehouseStock> getLowStock() {
+        return warehouseStockRepository.findLowStock();
+    }
+
+    @Transactional(readOnly = true)
+    public Integer getStockSummary(String skuCode) {
+        Product product = productRepository.findBySkuCode(skuCode)
+                .orElseThrow(() -> new NotFoundException("Product", skuCode));
+        if (!product.getIsActive()) {
+            throw new ValidasiException("Produk dengan SKU " + skuCode + " sudah tidak aktif (soft deleted)");
+        }
+        
+        Integer summary = warehouseStockRepository.getStockSummary(skuCode);
+        return summary != null ? summary : 0;
     }
 }

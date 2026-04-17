@@ -16,6 +16,7 @@ import com.kinna.demo.repository.StockMutationRepository;
 import com.kinna.demo.repository.WarehouseRepository;
 import com.kinna.demo.repository.WarehouseStockRepository;
 import com.kinna.demo.request.StockInRequest;
+import com.kinna.demo.request.TransferRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -63,5 +64,57 @@ public class StockService {
         stockMutationRepository.save(mutation);
 
         return savedStock;
+
+        
+    }
+
+    @Transactional
+    public StockMutation transfer(TransferRequest request) {
+        Product product = productRepository.findBySkuCode(request.getSkuCode())
+                .orElseThrow(() -> new NotFoundException("Product dengan SKU", request.getSkuCode()));
+
+        if (Boolean.FALSE.equals(product.getIsActive())) {
+            throw new ValidasiException("Produk yang sudah di-soft delete tidak boleh ditransfer");
+        }
+
+        Warehouse fromWarehouse = warehouseRepository.findById(request.getFromWarehouseId())
+                .orElseThrow(() -> new NotFoundException("Gudang Asal", request.getFromWarehouseId()));
+
+        Warehouse toWarehouse = warehouseRepository.findById(request.getToWarehouseId())
+                .orElseThrow(() -> new NotFoundException("Gudang Tujuan", request.getToWarehouseId()));
+
+        WarehouseStock fromStock = warehouseStockRepository
+                .findByProductIdAndWarehouseId(product.getId(), fromWarehouse.getId())
+                .orElseThrow(() -> new ValidasiException("Stok tidak ditemukan di Gudang Asal"));
+
+        if (fromStock.getStock() < request.getQuantity()) {
+            throw new ValidasiException("Stok di Gudang Asal tidak mencukupi");
+        }
+
+        fromStock.setStock(fromStock.getStock() - request.getQuantity());
+        warehouseStockRepository.save(fromStock);
+
+        WarehouseStock toStock = warehouseStockRepository
+                .findByProductIdAndWarehouseId(product.getId(), toWarehouse.getId())
+                .orElseGet(() -> {
+                    WarehouseStock newStock = new WarehouseStock();
+                    newStock.setProduct(product);
+                    newStock.setWarehouse(toWarehouse);
+                    newStock.setStock(0);
+                    return newStock;
+                });
+
+        toStock.setStock(toStock.getStock() + request.getQuantity());
+        warehouseStockRepository.save(toStock);
+
+        StockMutation mutation = new StockMutation();
+        mutation.setProduct(product);
+        mutation.setFromWarehouse(fromWarehouse);
+        mutation.setToWarehouse(toWarehouse);
+        mutation.setQuantity(request.getQuantity());
+        mutation.setType("TRANSFER");
+        mutation.setTimestamp(LocalDateTime.now());
+        
+        return stockMutationRepository.save(mutation);
     }
 }

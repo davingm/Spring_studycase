@@ -66,5 +66,27 @@ public class ProductController {
                 .message("Produk berhasil di-soft delete")
                 .data(product)
                 .build());
+    @org.springframework.web.bind.annotation.GetMapping("/low-stock")
+    public ResponseEntity<WebResponse<java.util.List<com.kinna.demo.model.WarehouseStock>>> getLowStock() {
+        java.util.List<com.kinna.demo.model.WarehouseStock> lowStock = productService.getLowStock();
+        return ResponseEntity.ok(WebResponse.<java.util.List<com.kinna.demo.model.WarehouseStock>>builder()
+                .status("Success")
+                .message("Berhasil mengambil data produk low stock")
+                .data(lowStock)
+                .build());
+    }
+
+    @org.springframework.web.bind.annotation.GetMapping("/{sku}/stock-summary")
+    public ResponseEntity<WebResponse<java.util.Map<String, Object>>> getStockSummary(@PathVariable String sku) {
+        Integer summary = productService.getStockSummary(sku);
+        java.util.Map<String, Object> responseData = new java.util.HashMap<>();
+        responseData.put("skuCode", sku);
+        responseData.put("totalStock", summary);
+        
+        return ResponseEntity.ok(WebResponse.<java.util.Map<String, Object>>builder()
+                .status("Success")
+                .message("Berhasil mengambil summary stok")
+                .data(responseData)
+                .build());
     }
 }
