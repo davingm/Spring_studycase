@@ -8,11 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.kinna.demo.exception.NotFoundException;
 import com.kinna.demo.request.CreateCategoryRequest;
 import com.kinna.demo.request.UpdateCategoryRequest;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class CategoryService {
-    
+
     private final CategoryRepository categoryRepository;
 
     @Transactional
@@ -30,27 +31,8 @@ public class CategoryService {
         return categoryRepository.save(category);
     }
 
-    @Transactional
-    public Category delete(Long id) {
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Category", id));
-        categoryRepository.delete(category);
-        return category;
-    }
-
-    @Transactional
-    public Category restore(Long id) {
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Category", id));
-        categoryRepository.save(category);
-        return category;
-    }
-
-    @Transactional
-    public Category softDelete(Long id) {
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Category", id));
-        category.setIsActive(Boolean.FALSE);
-        return categoryRepository.save(category);
+    @Transactional(readOnly = true)
+    public List<Category> getAll() {
+        return categoryRepository.findAll();
     }
 }

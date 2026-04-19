@@ -2,24 +2,21 @@ package com.kinna.demo.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.kinna.demo.dto.WebResponse;
 import com.kinna.demo.model.Product;
+import com.kinna.demo.model.WarehouseStock;
 import com.kinna.demo.request.CreateProductRequest;
 import com.kinna.demo.request.UpdateProductRequest;
 import com.kinna.demo.service.ProductService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
-@Validated
 @RestController
 @RequestMapping("/api/products")
 @RequiredArgsConstructor
@@ -66,24 +63,25 @@ public class ProductController {
                 .message("Produk berhasil di-soft delete")
                 .data(product)
                 .build());
-    @org.springframework.web.bind.annotation.GetMapping("/low-stock")
-    public ResponseEntity<WebResponse<java.util.List<com.kinna.demo.model.WarehouseStock>>> getLowStock() {
-        java.util.List<com.kinna.demo.model.WarehouseStock> lowStock = productService.getLowStock();
-        return ResponseEntity.ok(WebResponse.<java.util.List<com.kinna.demo.model.WarehouseStock>>builder()
+    }
+
+    @GetMapping("/low-stock")
+    public ResponseEntity<WebResponse<List<WarehouseStock>>> getLowStock() {
+        List<WarehouseStock> lowStock = productService.getLowStock();
+        return ResponseEntity.ok(WebResponse.<List<WarehouseStock>>builder()
                 .status("Success")
                 .message("Berhasil mengambil data produk low stock")
                 .data(lowStock)
                 .build());
     }
 
-    @org.springframework.web.bind.annotation.GetMapping("/{sku}/stock-summary")
-    public ResponseEntity<WebResponse<java.util.Map<String, Object>>> getStockSummary(@PathVariable String sku) {
+    @GetMapping("/{sku}/stock-summary")
+    public ResponseEntity<WebResponse<Map<String, Object>>> getStockSummary(@PathVariable String sku) {
         Integer summary = productService.getStockSummary(sku);
-        java.util.Map<String, Object> responseData = new java.util.HashMap<>();
+        Map<String, Object> responseData = new HashMap<>();
         responseData.put("skuCode", sku);
         responseData.put("totalStock", summary);
-        
-        return ResponseEntity.ok(WebResponse.<java.util.Map<String, Object>>builder()
+        return ResponseEntity.ok(WebResponse.<Map<String, Object>>builder()
                 .status("Success")
                 .message("Berhasil mengambil summary stok")
                 .data(responseData)

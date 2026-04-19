@@ -1,6 +1,6 @@
 {
-    "skuCode": "SKU-001-UPD",
-    "name": "Produk Test Updated",
-    "price": 20000.0,
-    "categoryId": 2
+    "skuCode": "SKU-001",
+    "name": "Laptop Asus Updated",
+    "price": 16000000.0,
+    "categoryId": 1
 }

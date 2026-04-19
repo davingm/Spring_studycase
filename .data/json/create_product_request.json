@@ -1,6 +1,6 @@
 {
     "skuCode": "SKU-001",
-    "name": "Produk Test",
-    "price": 15000.0,
+    "name": "Laptop Asus",
+    "price": 15000000.0,
     "categoryId": 1
 }
