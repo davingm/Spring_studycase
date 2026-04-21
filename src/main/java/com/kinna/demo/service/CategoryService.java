@@ -35,4 +35,11 @@ public class CategoryService {
     public List<Category> getAll() {
         return categoryRepository.findAll();
     }
+
+    @Transactional
+    public void delete(long id){
+        Category category = categoryRepository.findById(id)
+        .orElseThrow(() -> new NotFoundException("Category", id));
+        categoryRepository.delete(category);
+    } 
 }

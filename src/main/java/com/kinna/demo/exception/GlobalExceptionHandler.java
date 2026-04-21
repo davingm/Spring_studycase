@@ -80,4 +80,13 @@ public class GlobalExceptionHandler {
                 .data(null)
                 .build());
     }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<WebResponse<Object>> handleRuntimeException(RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(WebResponse.builder()
+                .status("Fail")
+                .message(e.getMessage())
+                .data(null)
+                .build());
+    }
 }
