@@ -30,6 +30,7 @@ public class WarehouseService {
         warehouse.setName(request.getName());
         return warehouseRepository.save(warehouse);
     }
+    
 
     @Transactional
     public Warehouse update(Long id, UpdateWarehouseRequest request) {

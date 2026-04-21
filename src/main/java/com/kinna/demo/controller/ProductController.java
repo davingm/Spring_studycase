@@ -65,6 +65,16 @@ public class ProductController {
                 .build());
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<WebResponse<String>> hardDelete(@PathVariable Long id) {
+        productService.hardDelete(id);
+        return ResponseEntity.ok(WebResponse.<String>builder()
+                .status("Success")
+                .message("Produk berhasil dihapus permanen")
+                .data("Product dengan ID " + id + " telah dihapus permanen")
+                .build());
+    }
+
     @GetMapping("/low-stock")
     public ResponseEntity<WebResponse<List<WarehouseStock>>> getLowStock() {
         List<WarehouseStock> lowStock = productService.getLowStock();

@@ -12,6 +12,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findBySkuCode(String skuCode);
     List<Product> findAllByIsActiveTrue();
     Optional<Product> findByIdAndIsActiveTrue(Long id);
+
+    List<Product> findByIsActiveFalse();
 }
 
 

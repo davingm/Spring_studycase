@@ -22,6 +22,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final com.kinna.demo.repository.WarehouseStockRepository warehouseStockRepository;
+    private final com.kinna.demo.repository.StockMutationRepository stockMutationRepository;
 
     @Transactional
     public Product create(CreateProductRequest request) {
@@ -99,4 +100,21 @@ public class ProductService {
         Integer summary = warehouseStockRepository.getStockSummary(skuCode);
         return summary != null ? summary : 0;
     }
+
+    // Hard Delete 
+    @Transactional
+    public void hardDelete(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Product", id));
+
+        if (product.getIsActive()) {
+            throw new ValidasiException("Produk harus di-soft delete terlebih dahulu sebelum dapat dihapus permanen");
+        }
+
+        stockMutationRepository.nullifyProductReference(product.getId());
+        warehouseStockRepository.deleteByProductId(product.getId());
+        productRepository.delete(product);
+    }
 }
+
+      
