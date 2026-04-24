@@ -13,7 +13,7 @@ Peserta diwajibkan mengimplementasikan 5 entitas menggunakan anotasi Lombok untu
     * `name` (String)
 2.  **`Product` (Data Master Barang)**
     * `id` (Long, Primary Key)
-    * `is_active` (Boolean)
+    * `is_active` (Boolean) 
     * `sku_code` (String, Unique)
     * `name` (String)
     * `price` (Double)

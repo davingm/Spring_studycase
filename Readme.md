@@ -1,11 +1,6 @@
-# INI tugas Spring Boot saya 
 
-# Bagian Satu Desain database dan entitas
 
-- [x] Category
-- [x] Warehouse
-- [x] Product
-- [x] WarehouseStock
-- [x] StockMutation
-
-# Bagian Dua
+GET /api/stock/mutations
+GET /api/stock/mutations?filter=all
+GET /api/stock/mutations?filter=in
+GET /api/stock/mutations?filter=out

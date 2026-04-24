@@ -1,5 +1,7 @@
 package com.kinna.demo.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -38,6 +40,17 @@ public class StockController {
                 .status("Success")
                 .message("Transfer stok berhasil")
                 .data(mutation)
+                .build());
+    }
+
+    @GetMapping("/mutations")
+    public ResponseEntity<WebResponse<List<StockMutation>>> getMutations(
+            @RequestParam(defaultValue = "all") String filter) {
+        List<StockMutation> mutations = stockService.getLatestMutations(filter);
+        return ResponseEntity.ok(WebResponse.<List<StockMutation>>builder()
+                .status("Success")
+                .message("Berhasil mengambil data mutasi stok")
+                .data(mutations)
                 .build());
     }
 }

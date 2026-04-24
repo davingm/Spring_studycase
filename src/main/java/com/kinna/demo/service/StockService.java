@@ -1,7 +1,10 @@
 package com.kinna.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +26,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class StockService {
+    // Membuat Limit
+    private static final int DEFAULT_MUTATION_LIMIT = 5;
 
     private final WarehouseStockRepository warehouseStockRepository;
     private final StockMutationRepository stockMutationRepository;
@@ -64,8 +69,6 @@ public class StockService {
         stockMutationRepository.save(mutation);
 
         return savedStock;
-
-        
     }
 
     @Transactional
@@ -114,7 +117,33 @@ public class StockService {
         mutation.setQuantity(request.getQuantity());
         mutation.setType("TRANSFER");
         mutation.setTimestamp(LocalDateTime.now());
-        
+
         return stockMutationRepository.save(mutation);
+    }
+
+    // logic
+    @Transactional(readOnly = true)
+    public List<StockMutation> getLatestMutations(String filter) {
+        String normalizedFilter = normalizeFilter(filter);
+        PageRequest pageable = PageRequest.of(0, DEFAULT_MUTATION_LIMIT);
+
+        return switch (normalizedFilter) {
+            case "IN" -> stockMutationRepository.findLatestActiveProductMutationsByType("IN", pageable);
+            case "OUT" -> stockMutationRepository.findLatestActiveProductOutgoingMutations(pageable);
+            default -> stockMutationRepository.findLatestActiveProductMutations(pageable);
+        };
+    }
+
+    private String normalizeFilter(String filter) {
+        if (filter == null || filter.isBlank()) {
+            return "ALL";
+        }
+
+        String normalized = filter.trim().toUpperCase(Locale.ROOT);
+        if (!normalized.equals("ALL") && !normalized.equals("IN") && !normalized.equals("OUT")) {
+            throw new ValidasiException("Filter mutation harus salah satu dari: in, out, atau all");
+        }
+
+        return normalized;
     }
 }
